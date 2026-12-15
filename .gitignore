@@ -1,8 +1,31 @@
-venv/ 
-__pycache__/ 
-.ipynb_checkpoints/ 
-*.pyc 
-*.log 
-.env 
-*.pdf 
+# Environnements virtuels
+venv/
+.venv/
+env/
 
+# Variables d'environnement
+.env
+.env.*
+
+# Cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Caches et outils de développement
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Logs et fichiers temporaires
+*.log
+*.tmp
+*.temp
+*.swp
+*~
+
+# IDE et système
+.idea/
+.DS_Store
+Thumbs.db
