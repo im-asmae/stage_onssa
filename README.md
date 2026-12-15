@@ -50,7 +50,7 @@ Each user question follows a retrieval and generation pipeline.
 3. **Response Generation:** Qwen 2.5 7B generates an answer using the retrieved context through Ollama.
 4. **Response Display:** The generated answer is returned and displayed in the web interface.
 
-![ONSSA Assistant System Architecture](docs/images/architecture.webp)
+![ONSSA Assistant System Architecture](docs/images/architecture.jpeg)
 
 ---
 
@@ -60,7 +60,7 @@ Each user question follows a retrieval and generation pipeline.
 
 The application provides a simple interface where users can submit questions about agricultural information.
 
-![ONSSA Assistant Web Interface](docs/images/interface.webp)
+![ONSSA Assistant Web Interface](docs/images/interface.jpeg)
 
 ### 2. Example of a Generated Response
 
@@ -68,7 +68,7 @@ Example question: _"Quels ravageurs sont associés au blé ?"_
 
 The assistant identifies the crop and the relevant information section, then presents the retrieved agricultural information in a structured response.
 
-![Example of an ONSSA Assistant Response](docs/images/example-answer.webp)
+![Example of an ONSSA Assistant Response](docs/images/example-answer.jpeg)
 
 ---
 
@@ -122,9 +122,9 @@ stage_onssa/
 │
 ├── docs/
 │   └── images/
-│       ├── architecture.webp
-│       ├── interface.webp
-│       └── example-answer.webp
+│       ├── architecture.jpeg
+│       ├── interface.jpeg
+│       └── example-answer.jpeg
 │
 ├── requirements.txt
 └── README.md
