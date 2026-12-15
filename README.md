@@ -1,465 +1,244 @@
-# ONSSA – Assistant IA pour l’identification des organismes nuisibles
+# ONSSA Agricultural Intelligence Assistant
 
-## 1. Présentation
+**An AI-powered assistant for querying Morocco's agricultural reference documentation using Retrieval-Augmented Generation (RAG).**
 
-Ce projet a été réalisé dans le cadre d’un stage au sein de la **Direction des Systèmes d’Information (DSI) du Ministère de l’Agriculture**.
+The ONSSA Agricultural Intelligence Assistant is a web-based application designed to make agricultural information easier to access through natural language questions.
 
-L’objectif est de développer un **assistant intelligent basé sur l’approche RAG (Retrieval-Augmented Generation)** permettant d'interroger en langage naturel le **Référentiel des usages agricoles au Maroc de l’ONSSA**.
-
-L’assistant permet notamment d’obtenir des informations concernant :
-
-- les ravageurs d’une culture ;
-- les maladies associées à une culture ;
-- les organismes nuisibles ;
-- les traitements associés ;
-- les usages agricoles mentionnés dans le référentiel.
-
-Le système utilise un modèle de langage local afin de générer les réponses à partir des informations récupérées dans la base documentaire.
+The project uses the agricultural reference document published by Morocco's National Office for Food Safety (ONSSA) as its knowledge source. By combining document processing, semantic search, vector embeddings, and Large Language Models (LLMs), the assistant retrieves relevant information and generates context-aware answers.
 
 ---
 
-## 2. Architecture du système
+## Project Overview
 
-Le fonctionnement général du système est le suivant :
+Agricultural reference documents contain extensive technical information that can be time-consuming to search manually.
 
-**Question utilisateur → Détection de la culture/section → Recherche dans ChromaDB → Construction du contexte → Qwen 2.5:7B → Réponse**
+This project explores how Generative AI and Retrieval-Augmented Generation can simplify access to this information.
 
-Les principales composantes sont :
+Users can ask questions about agricultural crops and associated pests. The system retrieves relevant information from the indexed ONSSA reference document and uses the retrieved context to generate an answer.
 
-- **Référentiel ONSSA** : document source ;
-- **Parser** : extraction et structuration des informations du référentiel ;
-- **BGE-M3** : génération des représentations vectorielles ;
-- **ChromaDB** : stockage et recherche des informations vectorisées ;
-- **RAG** : récupération des informations pertinentes et construction du contexte ;
-- **Qwen 2.5:7B** : génération de la réponse ;
-- **Flask** : interface Web.
+### Key Features
 
----
-
-## 3. Prérequis
-
-Avant de lancer le projet, les éléments suivants doivent être installés :
-
-### Python
-
-Python 3.12 est recommandé pour cet environnement.
-
-### Ollama
-
-Ollama est nécessaire pour exécuter localement le modèle de langage.
-
-Après installation d'Ollama, télécharger le modèle utilisé par le projet :
-
-```powershell
-ollama pull qwen2.5:7b
-```
-
-Vérifier que le modèle est disponible :
-
-```powershell
-ollama list
-```
-
-Le modèle `qwen2.5:7b` doit apparaître dans la liste.
+- Natural language question answering.
+- Agricultural information retrieval from the ONSSA reference.
+- Crop and information-section detection.
+- Semantic search using vector embeddings.
+- Metadata-based filtering and relevance reranking.
+- Context-aware response generation using an LLM.
+- Web interface for interacting with the assistant.
 
 ---
 
-## 4. Installation du projet
+## System Architecture
 
-### 4.1. Cloner le dépôt
+The system is organized into two main phases.
 
-Cloner la branche contenant la version stable du projet :
+### Phase 1 — Document Preparation and Indexing
 
-```powershell
-git clone -b version-organise-stable <URL_DU_DEPOT>
+The ONSSA PDF reference document is processed and transformed into searchable vector representations.
+
+1. **PDF Extraction:** Text extraction and document processing using PyMuPDF.
+2. **Document Structuring:** Organizing the extracted content into chunks enriched with metadata such as crop, family, and section.
+3. **Embedding Generation:** Creating vector representations using the BGE-M3 embedding model.
+4. **Vector Indexing:** Storing document vectors and associated metadata in ChromaDB.
+
+### Phase 2 — User Query Processing
+
+Each user question follows a retrieval and generation pipeline.
+
+1. **Web Interface:** Users submit natural language questions through a Flask application.
+2. **Retrieval and Reranking:** The system performs semantic retrieval, metadata filtering, and relevance reranking.
+3. **Response Generation:** Qwen 2.5 7B generates an answer using the retrieved context through Ollama.
+4. **Response Display:** The generated answer is returned and displayed in the web interface.
+
+![ONSSA Assistant System Architecture](docs/images/architecture.webp)
+
+---
+
+## Application Screenshots
+
+### 1. Web Interface
+
+The application provides a simple interface where users can submit questions about agricultural information.
+
+![ONSSA Assistant Web Interface](docs/images/interface.webp)
+
+### 2. Example of a Generated Response
+
+Example question: _"Quels ravageurs sont associés au blé ?"_
+
+The assistant identifies the crop and the relevant information section, then presents the retrieved agricultural information in a structured response.
+
+![Example of an ONSSA Assistant Response](docs/images/example-answer.webp)
+
+---
+
+## Technology Stack
+
+| Category             | Technologies        |
+| -------------------- | ------------------- |
+| Programming Language | Python              |
+| Web Framework        | Flask               |
+| RAG Architecture     | Custom RAG Pipeline |
+| Embedding Model      | BGE-M3              |
+| Vector Database      | ChromaDB            |
+| Large Language Model | Qwen 2.5 7B         |
+| LLM Runtime          | Ollama              |
+| PDF Processing       | PyMuPDF             |
+| Frontend             | HTML, CSS           |
+
+---
+
+## Project Structure
+
+```text
+stage_onssa/
+│
+├── code/
+│   ├── app.py
+│   │
+│   ├── parser/
+│   │   ├── extractor.py
+│   │   ├── classifier.py
+│   │   ├── parser.py
+│   │   ├── chunk_builder.py
+│   │   ├── chunk_exporter.py
+│   │   └── tests/
+│   │
+│   ├── rag/
+│   │   ├── embedder.py
+│   │   ├── retriever.py
+│   │   ├── vector_store.py
+│   │   ├── context_builder.py
+│   │   ├── llm.py
+│   │   ├── pipeline.py
+│   │   └── tests/
+│   │
+│   ├── chroma_db/
+│   ├── templates/
+│   └── static/
+│
+├── data/
+│   └── referentiel_onssa.pdf
+│
+├── docs/
+│   └── images/
+│       ├── architecture.webp
+│       ├── interface.webp
+│       └── example-answer.webp
+│
+├── requirements.txt
+└── README.md
 ```
 
-Puis accéder au dossier :
+---
 
-```powershell
+## Getting Started
+
+### Prerequisites
+
+- Python environment.
+- Ollama installed and running.
+- Qwen 2.5 7B model available through Ollama.
+- Project dependencies installed.
+- Existing ChromaDB index.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/im-asmae/stage_onssa.git
 cd stage_onssa
 ```
 
----
+### 2. Create a Virtual Environment
 
-### 4.2. Créer un environnement virtuel
-
-Créer l'environnement virtuel :
-
-```powershell
+```bash
 python -m venv venv
 ```
 
-L'activer sous Windows PowerShell :
+Activate it on Windows:
 
 ```powershell
-.\venv\Scripts\Activate.ps1
+venv\Scripts\activate
 ```
 
-Si l'environnement est correctement activé, le terminal doit afficher :
+Or on Linux/macOS:
 
-```text
-(venv)
+```bash
+source venv/bin/activate
 ```
 
----
+### 3. Install Dependencies
 
-### 4.3. Installer les dépendances
-
-Installer les bibliothèques nécessaires :
-
-```powershell
+```bash
 pip install -r requirements.txt
 ```
 
----
+### 4. Configure Ollama
 
-## 5. Structure du projet
+Install Ollama, then download the required model:
 
-```text
-stage_onssa/
-│
-├── app.py
-├── requirements.txt
-├── README.md
-│
-├── chroma_db/
-│   ├── chroma.sqlite3
-│   └── ...
-│
-├── parser/
-│   ├── chunk_builder.py
-│   ├── chunk_exporter.py
-│   ├── classifier.py
-│   ├── document_filter.py
-│   ├── exporter.py
-│   ├── extractor.py
-│   ├── models.py
-│   ├── parser.py
-│   ├── pdf_types.py
-│   ├── chunks_v2.json
-│   ├── referentiel.json
-│   └── tests/
-│
-├── rag/
-│   ├── context_builder.py
-│   ├── embedder.py
-│   ├── llm.py
-│   ├── pipeline.py
-│   ├── retriever.py
-│   ├── vector_store.py
-│   └── tests/
-│
-├── templates/
-│   └── index.html
-│
-├── static/
-│   └── style.css
-│
-└── test_results/
-    ├── global_test_details.json
-    ├── global_test_summary.csv
-    └── global_test_summary.txt
-```
-
-### Description des principaux dossiers
-
-#### `parser/`
-
-Contient les composants permettant d'extraire, analyser et structurer le contenu du référentiel ONSSA.
-
-Les données structurées produites sont notamment disponibles dans :
-
-- `referentiel.json`
-- `chunks_v2.json`
-
-#### `rag/`
-
-Contient le pipeline RAG :
-
-- génération des embeddings ;
-- recherche dans ChromaDB ;
-- construction du contexte ;
-- interaction avec le modèle de langage ;
-- génération de la réponse finale.
-
-#### `chroma_db/`
-
-Contient la base vectorielle ChromaDB déjà construite à partir des données du référentiel.
-
-Cette base est fournie avec le projet afin d'éviter de devoir reconstruire l'index avant le premier lancement.
-
-#### `templates/`
-
-Contient les fichiers HTML de l'interface Web Flask.
-
-#### `static/`
-
-Contient les fichiers statiques de l'interface, notamment la feuille de style CSS.
-
-#### `test_results/`
-
-Contient les résultats des tests fonctionnels réalisés sur le système.
-
----
-
-## 6. Lancement de l'application
-
-### Étape 1 – Vérifier qu'Ollama fonctionne
-
-Dans un terminal :
-
-```powershell
-ollama list
-```
-
-Vérifier que :
-
-```text
-qwen2.5:7b
-```
-
-est disponible.
-
-Si nécessaire :
-
-```powershell
+```bash
 ollama pull qwen2.5:7b
 ```
 
----
+Make sure Ollama is running before launching the application.
 
-### Étape 2 – Activer l'environnement virtuel
+### 5. Run the Application
 
-Depuis la racine du projet :
+From the repository root:
 
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
----
-
-### Étape 3 – Lancer Flask
-
-```powershell
+```bash
+cd code
 python app.py
 ```
 
-L'application démarre sur :
+Open the local URL displayed by Flask in your browser.
 
-```text
-http://127.0.0.1:5000
-```
-
-Ouvrir ensuite cette adresse dans un navigateur.
+> **Data note:** The ONSSA source PDF is not included in the public repository. The application uses the existing ChromaDB index stored in `code/chroma_db/`. The source PDF is required if the document-processing and indexing pipeline needs to be run again.
 
 ---
 
-## 7. Utilisation
+## Evaluation Results
 
-Une fois l'application ouverte dans le navigateur :
+The prototype was evaluated using 15 functional test scenarios.
 
-1. saisir une question dans le champ prévu ;
-2. envoyer la question ;
-3. le système identifie les informations pertinentes ;
-4. les informations correspondantes sont récupérées depuis ChromaDB ;
-5. le contexte récupéré est transmis au modèle Qwen 2.5:7B ;
-6. la réponse générée est affichée dans l'interface.
+| Metric                      |        Result |
+| --------------------------- | ------------: |
+| Strict test success rate    |        86.67% |
+| Average keyword coverage    |        90.38% |
+| Cross-culture contamination |             0 |
+| Average response time       | 90.46 seconds |
 
-### Exemples de questions
-
-```text
-Quels sont les ravageurs de la tomate ?
-```
-
-```text
-Quelles maladies concernent l'olivier ?
-```
-
-```text
-Quels organismes nuisibles sont associés aux agrumes ?
-```
-
-```text
-Quels ravageurs du blé sont concernés par des traitements ?
-```
+These figures reflect the evaluation results obtained in the tested local environment. They are indicative of the prototype's behavior and are not production-level performance guarantees.
 
 ---
 
-## 8. Tests
+## Project Context
 
-Le projet contient plusieurs tests unitaires répartis entre les composants du parser et du pipeline RAG.
+Developed as part of an internship within the Information Systems Department (DSI), this project explores the application of Generative AI to agricultural information retrieval in Morocco.
 
-Les tests couvrent notamment :
+**Main areas of interest:**
 
-- l'extraction du document ;
-- la classification des lignes ;
-- la structuration des données ;
-- la construction des chunks ;
-- la génération des embeddings ;
-- la recherche dans ChromaDB ;
-- la construction du contexte ;
-- l'interaction avec le modèle de langage ;
-- le pipeline RAG.
-
-Une batterie de tests fonctionnels globale est également disponible dans :
-
-```text
-test_global.py
-```
-
-Les résultats sont enregistrés dans :
-
-```text
-test_results/
-```
-
-avec notamment :
-
-```text
-global_test_details.json
-global_test_summary.csv
-global_test_summary.txt
-```
+- Generative Artificial Intelligence
+- Large Language Models (LLMs)
+- Retrieval-Augmented Generation (RAG)
+- Semantic Search
+- Vector Databases
+- Agricultural Knowledge Retrieval
 
 ---
 
-## 9. Résultats des tests fonctionnels
+## Author
 
-La campagne de tests fonctionnels réalisée sur 15 scénarios a donné les résultats suivants :
+**Asmae IMELLAL**
 
-| Indicateur                              | Résultat |
-| --------------------------------------- | -------: |
-| Nombre de tests                         |       15 |
-| Tests réussis                           |       13 |
-| Tests à revoir                          |        1 |
-| Tests en échec                          |        1 |
-| Erreurs techniques                      |        0 |
-| Taux de réussite strict                 |  86,67 % |
-| Score moyen de couverture des mots-clés |  90,38 % |
-| Tests avec contamination inter-culture  |        0 |
-| Temps moyen d'exécution                 |  90,46 s |
+AI Engineering Student — ENIAD
 
-Ces résultats montrent que le prototype fonctionne correctement dans la majorité des scénarios testés.
+Interested in Generative AI, LLMs, RAG Systems, AI Agents, and Data Science.
 
-Aucune erreur technique n'a été observée et aucune contamination entre les cultures testées n'a été détectée. Les cas nécessitant une amélioration concernent principalement l'exhaustivité de certaines réponses et la récupération précise de certaines relations entre une culture, un organisme nuisible et son usage.
+- [GitHub](https://github.com/im-asmae)
+- [LinkedIn](https://linkedin.com/in/asmae-imellal)
 
 ---
 
-## 10. Technologies utilisées
-
-| Technologie | Rôle                                  |
-| ----------- | ------------------------------------- |
-| Python      | Langage principal                     |
-| Flask       | Interface Web                         |
-| BGE-M3      | Modèle d'embeddings                   |
-| ChromaDB    | Base vectorielle                      |
-| Ollama      | Exécution locale du modèle de langage |
-| Qwen 2.5:7B | Génération des réponses               |
-| PyMuPDF     | Extraction du contenu PDF             |
-| RAG         | Architecture de recherche augmentée   |
-
----
-
-## 11. Points importants pour le déploiement
-
-### Base ChromaDB
-
-Le dossier :
-
-```text
-chroma_db/
-```
-
-est fourni avec le projet.
-
-Il ne faut donc pas supprimer ce dossier avant le premier lancement.
-
-Il contient l'index vectoriel nécessaire au fonctionnement du système.
-
-### Modèle Qwen
-
-Le modèle Qwen n'est pas inclus dans le dépôt Git.
-
-Il doit être installé séparément avec Ollama :
-
-```powershell
-ollama pull qwen2.5:7b
-```
-
-### Exécution locale
-
-Le système est conçu pour fonctionner localement et ne nécessite pas de clé API pour le modèle de langage.
-
----
-
-## 12. Dépannage
-
-### Le modèle Qwen n'est pas trouvé
-
-Exécuter :
-
-```powershell
-ollama list
-```
-
-Si `qwen2.5:7b` n'apparaît pas :
-
-```powershell
-ollama pull qwen2.5:7b
-```
-
----
-
-### Erreur lors de l'importation d'une bibliothèque
-
-Vérifier que l'environnement virtuel est activé :
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-Puis réinstaller les dépendances :
-
-```powershell
-pip install -r requirements.txt
-```
-
----
-
-### L'application ne démarre pas
-
-Vérifier que la commande est exécutée depuis la racine du projet :
-
-```text
-stage_onssa/
-```
-
-Puis :
-
-```powershell
-python app.py
-```
-
----
-
-## 13. Limites du prototype
-
-Le système constitue un prototype fonctionnel et présente encore certaines limites :
-
-- certaines réponses peuvent ne pas reprendre l'intégralité des informations disponibles dans le référentiel ;
-- certaines relations précises entre les organismes nuisibles et les usages peuvent nécessiter une amélioration du processus de récupération ;
-- le temps de réponse dépend notamment de l'exécution locale du modèle de langage ;
-- l'application utilise actuellement le serveur de développement Flask pour les tests locaux.
-
----
-
-## 14. Évolution possible
-
-Plusieurs améliorations peuvent être envisagées :
-
-- amélioration du découpage et de la recherche des documents ;
-- amélioration de la précision de la récupération ;
-- optimisation du temps de réponse ;
-- ajout de nouvelles sources documentaires ;
-- amélioration de l'interface Web ;
+_An academic internship project exploring AI-assisted access to agricultural knowledge in Morocco._
